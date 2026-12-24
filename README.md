@@ -92,3 +92,42 @@ shortlisted guides before ordering.
 - **Reference differences.** The target sequence should match the cell
   line actually used (e.g. White Leghorn PGCs vs. the broiler reference
   genome). Sequence the target locus before ordering guides.
+
+## Project 2: FASTQ quality control
+
+Per-read quality statistics for paired-end Illumina RNA-seq data from
+chicken primordial germ cells (PGCs).
+
+### Data
+
+| Field | Value |
+|---|---|
+| Run | SRR26965672 (experiment SRX22659314, sample GSM7919621) |
+| Sample | Chicken PGC, replicate 3 (*Gallus gallus*) |
+| Comparison run | SRR26965671 (SRX22659315, GSM7919622): chicken embryonic stem cells (ESC), replicate 2 |
+| Project | PRJNA1046234 (H3K9me3 in chicken PGCs, RNA-seq) |
+| Platform | Illumina HiSeq 2500, paired-end 2 x 100 bp |
+| Subset used | First 20,000 read pairs of each run (`fastq-dump -X 20000`) |
+
+Download with `./download_data.sh` (PGC by default, or pass another accession).
+The `data/` folder is git-ignored.
+
+### Usage
+
+```bash
+python fastq_quality.py data/SRR26965672_1.fastq --min-q 30
+```
+
+### Results (20,000-pair subsets)
+
+| | PGC R1 | PGC R2 | ESC R1 | ESC R2 |
+|---|---|---|---|---|
+| Mean read quality | 36.0 | 35.1 | 35.9 | 35.3 |
+| Reads with mean Q >= 30 | 97.2% | 94.0% | 97.1% | 94.7% |
+
+Both samples show the same pattern in FastQC: lower quality at the first
+five bases, high quality (Q35-37) from base 6, and a slight decline towards
+the read end. Read 2 is slightly worse than read 1, as is typical for
+Illumina paired-end data. Quality differences between PGC and ESC are
+negligible. Only the first reads of each run were analysed, so these
+numbers are not representative of the full runs.
