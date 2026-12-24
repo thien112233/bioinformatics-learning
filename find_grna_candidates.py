@@ -6,6 +6,8 @@ upstream of each PAM, filters by GC content and writes the result as a TSV.
 
 Note: this is a first-pass candidate search. Off-target analysis and
 efficiency scoring (e.g. with CRISPOR) are still required before use.
+Limitations: expects a FASTA file with exactly one sequence (SeqIO.read)
+and is intended for short target regions, not whole genomes.
 """
 
 import argparse

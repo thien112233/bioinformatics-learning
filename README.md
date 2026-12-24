@@ -76,3 +76,19 @@ shortlisted guides before ordering.
 
 - Python 3.12
 - Biopython
+
+## Usage notes
+
+- **Single-sequence input only.** The script uses `SeqIO.read`, which raises
+  an error if the FASTA file contains more than one record. To support
+  multi-FASTA input, switch to `SeqIO.parse` and add a sequence-ID column
+  to the output TSV.
+- **Intended for short target regions** (a gene, or a few kb around a
+  knock-in site). It is not suitable for whole genomes: the number of
+  candidates becomes unmanageable and genome-wide off-target search
+  requires dedicated tools such as CRISPOR or Cas-OFFinder.
+- **Ambiguous bases (N) are not handled.** Candidates overlapping `N`
+  bases may be meaningless and should be inspected manually.
+- **Reference differences.** The target sequence should match the cell
+  line actually used (e.g. White Leghorn PGCs vs. the broiler reference
+  genome). Sequence the target locus before ordering guides.
