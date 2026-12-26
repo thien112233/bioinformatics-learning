@@ -8,6 +8,10 @@ The most error-prone part of the script is the coordinate conversion for
 reverse-strand hits, so most tests check that invariant.
 """
 
+import subprocess
+import sys
+
+import pytest
 from Bio.Seq import Seq
 
 from find_grna_candidates import (
@@ -17,6 +21,8 @@ from find_grna_candidates import (
     gc_content,
     has_poly_t,
 )
+
+SCRIPT = "find_grna_candidates.py"
 
 REGION_LEN = PROTOSPACER_LEN + PAM_LEN  # 23
 
@@ -43,6 +49,11 @@ def test_gc_content_no_gc():
 
 def test_gc_content_half():
     assert gc_content("ATGC") == 50.0
+
+
+def test_gc_content_empty_raises():
+    with pytest.raises(ValueError):
+        gc_content("")
 
 
 # --- has_poly_t -----------------------------------------------------------
@@ -162,3 +173,37 @@ def test_reported_gc_is_of_protospacer_not_region():
     hits = find_candidates(forward, "+")
     assert len(hits) == 1
     assert hits[0][4] == 100.0
+
+
+# --- command-line input validation ----------------------------------------
+
+
+def run_script(*extra_args):
+    """Run the script as a subprocess and return the CompletedProcess."""
+    return subprocess.run(
+        [sys.executable, SCRIPT, *extra_args],
+        capture_output=True,
+        text=True,
+    )
+
+
+def test_inverted_gc_bounds_are_rejected(tmp_path):
+    fasta = tmp_path / "one.fasta"
+    fasta.write_text(">s\n" + "A" * PROTOSPACER_LEN + "AGG\n")
+    out = tmp_path / "out.tsv"
+    result = run_script(str(fasta), "-o", str(out),
+                        "--min-gc", "70", "--max-gc", "40")
+    assert result.returncode != 0
+    assert "--min-gc" in result.stderr
+    assert not out.exists()
+
+
+def test_empty_sequence_is_rejected(tmp_path):
+    fasta = tmp_path / "empty.fasta"
+    fasta.write_text(">empty\n\n")
+    out = tmp_path / "out.tsv"
+    result = run_script(str(fasta), "-o", str(out))
+    assert result.returncode != 0
+    assert "no sequence data" in result.stderr
+    assert "Traceback" not in result.stderr
+    assert not out.exists()

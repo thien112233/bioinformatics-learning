@@ -21,7 +21,13 @@ POLY_T = "TTTT"
 
 
 def gc_content(seq):
-    """Return the GC content of a sequence as a percentage."""
+    """Return the GC content of a sequence as a percentage.
+
+    Raises:
+        ValueError: if `seq` is empty, since GC content is undefined then.
+    """
+    if not seq:
+        raise ValueError("cannot compute GC content of an empty sequence")
     return (seq.count("G") + seq.count("C")) / len(seq) * 100
 
 
@@ -78,7 +84,13 @@ def parse_args():
     parser.add_argument("--keep-poly-t", action="store_true",
                         help="keep protospacers containing a TTTT stretch "
                              "(discarded by default: TTTT terminates U6 transcription)")
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.min_gc > args.max_gc:
+        parser.error(
+            f"--min-gc ({args.min_gc:g}) must not be greater than "
+            f"--max-gc ({args.max_gc:g})"
+        )
+    return args
 
 
 def main():
@@ -86,6 +98,8 @@ def main():
 
     record = SeqIO.read(args.fasta, "fasta")
     forward = str(record.seq).upper()
+    if not forward:
+        raise SystemExit(f"Error: {args.fasta} contains no sequence data.")
     reverse = str(record.seq.reverse_complement()).upper()
 
     print(f"Sequence: {record.id}")
