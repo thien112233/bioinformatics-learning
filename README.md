@@ -14,7 +14,9 @@ target sequence. It is the first step of a CRISPR design workflow.
 2. Scans **both strands** for the 5'-NGG-3' PAM used by SpCas9.
 3. Extracts the 20-nt protospacer immediately upstream of each PAM.
 4. Filters candidates by protospacer GC content (default 40-70%).
-5. Writes the results to a TSV file.
+5. Discards protospacers containing a poly-T stretch (TTTT), which
+   terminates transcription from a U6 promoter.
+6. Writes the results to a TSV file.
 
 ### Usage
 
@@ -25,6 +27,10 @@ conda activate bioinfo
 python find_grna_candidates.py gfp.fasta -o grna_candidates.tsv --min-gc 40 --max-gc 70
 ```
 
+Add `--keep-poly-t` to keep protospacers containing TTTT (relevant only if the
+guide is not expressed from a U6 promoter, e.g. for in-vitro transcribed gRNA
+or RNP delivery).
+
 ### Example
 
 Input: `gfp.fasta` (GenBank LN515608.1, partial *gfp* gene, 735 bp, GC 37.3%).
@@ -33,6 +39,7 @@ Input: `gfp.fasta` (GenBank LN515608.1, partial *gfp* gene, 735 bp, GC 37.3%).
 |---|---|
 | NGG PAM sites, both strands | 51 |
 | After GC filter (40-70%) | 24 |
+| After poly-T (TTTT) filter | 23 |
 
 ### Output format
 
@@ -59,23 +66,34 @@ This is a first-pass search only. It does **not** yet:
 
 - check off-target sites in the genome,
 - score gRNA on-target efficiency,
-- flag poly-T stretches (TTTT) that terminate U6 transcription,
 - support other Cas variants or PAMs.
 
 Use a dedicated tool such as [CRISPOR](http://crispor.tefor.net) to evaluate
 shortlisted guides before ordering.
 
+### Tests
+
+Unit tests cover GC calculation, poly-T detection, PAM recognition and -
+above all - the conversion of reverse-strand hits back to forward-strand
+coordinates.
+
+```bash
+pip install pytest
+pytest test_find_grna_candidates.py -v
+```
+
 ### Roadmap
 
-- [ ] Reverse-strand and poly-T filters
-- [ ] Unit tests for coordinate conversion
-- [ ] FASTQ quality control (Phred scores)
+- [x] Reverse-strand and poly-T filters
+- [x] Unit tests for coordinate conversion
+- [x] FASTQ quality control (Phred scores)
 - [ ] Amplicon analysis with CRISPResso2
 
 ## Requirements
 
 - Python 3.12
 - Biopython
+- pytest (tests only)
 
 ## Usage notes
 
