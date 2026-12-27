@@ -19,7 +19,8 @@ for name in ('taichung', 'taipei', 'hanoi', 'saigon'):
         r, g, b, a = im.split()
         a = a.point([0 if v < 10 else min(255, round((v - 10) * 255 / 245)) for v in range(256)])     # no haze from the shadow on the floor
         a = ImageChops.multiply(a, ramp(im.size, 40))        # the shadow fades out before the border
-        Image.merge('RGBA', (r, g, b, a)).save(f'{dst}/{name}-{part}.png', optimize=True)
+        im = Image.merge('RGBA', (r, g, b, a))
+        im.crop((0, round(im.width * 0.85 / 19), im.width, im.height)).save(f'{dst}/{name}-{part}.png', optimize=True)
 
 for n in '12':
     im = Image.open(f'{src}/cloud{n}.png').convert('RGBA')
