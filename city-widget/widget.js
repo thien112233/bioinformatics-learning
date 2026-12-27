@@ -4,10 +4,10 @@ const FULL = { maxWidth: "infinity", maxHeight: "infinity" }, LEFT = { maxWidth:
 const DAY = 86400000, HOUR = 3600000;
 
 // ---- The models: pictures rendered with render/cities.py, at a fixed commit, so they never change under the widget.
-const ART = "https://raw.githubusercontent.com/thien112233/bioinformatics-learning/@SHA@/city-widget/art/";
-const IW = 19, IH = 16.2;   // the size of a picture in its own units
+const ART = "https://raw.githubusercontent.com/thien112233/bioinformatics-learning/dddee5579dcc29c3a44cabdf3dcd85a3e40e4b57/city-widget/art/";
+const IW = 19, IH = 15.36;   // the size of a picture in its own units
 const RAIN = [...Array(26)].flatMap((_, i) => { const x = 0.1 + ((i * 0.377) % 0.8), y = 0.36 + ((i * 0.231) % 0.44), r3 = v => Math.round(v * 1000) / 1000; return [["M", r3(x), r3(y)], ["L", r3(x - 0.012), r3(y + 0.05)]]; });
-const CLOUDS = { left: [3.1, 2.9, 3.5, 1], right: [12.2, 2.0, 3.1, 2] };   // x, y and width in units of the picture, number of the file
+const CLOUDS = { left: [3.1, 2.1, 3.5, 1], right: [12.2, 1.3, 3.1, 2] };   // x, y and width in units of the picture, number of the file
 const diorama = (city, night, code, width, spots) => { const height = width * IH / IW, u = width / IW, part = night ? "night" : "day";
   return ZStack({ align: "topLeading", width, height, frameAlign: "topLeading" },
     spots.map(k => { const [x, y, w, n] = CLOUDS[k]; return Image(ART + "cloud" + n + "-" + part + ".png", { mode: "fit", media: true, width: w * u, height: w * u * 0.6, offset: { x: x * u, y: y * u }, label: "Mây" }); }),
@@ -76,21 +76,22 @@ widget = {
     const model = (x, foot, w, spots = ["left", "right"]) => ZStack({ align: "topLeading", ...FULL, frameAlign: "topLeading" }, ZStack({ width: w, height: w * IH / IW, offset: { x, y: H - foot - w * IH / IW } }, diorama(c, night, code, w, cloudy ? spots.slice(-cloudy) : [])));
     const page = (scene, ...layers) => ZStack({ ...root, fullBleed: true, padding: 0 }, scene, layers), layer = (...kids) => VStack({ align: "leading", spacing: 0, padding: 20, ...FULL }, kids);
     const corner = (...kids) => HStack({ spacing: 8, maxWidth: "infinity", margin: { horizontal: -4, bottom: -4 } }, kids);
-    if (f === "small") return page(model(13, 0, 146, ["right"]), layer(HStack({ spacing: 4, maxWidth: "infinity" }, t(c.name, 15, "bold", LEFT), t(me.temp, 15, "semibold", { fixedSize: true })), clock(ctx, c.zone, { font: 15, color: SOFT, weight: "semibold", width: 68, frameAlign: "leading", margin: { top: 4 }, accentable: true }), Spacer({ minLength: 0 }), corner(Spacer({ minLength: 0 }), next)));
-    if (f === "medium") { const w = 186; return page(model(W - w, 1, w, ["left"]),
+    if (f === "small") return page(model(10, 0, 150, ["right"]), layer(HStack({ spacing: 4, maxWidth: "infinity" }, t(c.name, 15, "bold", LEFT), t(me.temp, 15, "semibold", { fixedSize: true })), clock(ctx, c.zone, { font: 15, color: SOFT, weight: "semibold", width: 68, frameAlign: "leading", margin: { top: 4 }, accentable: true }), Spacer({ minLength: 0 }), corner(Spacer({ minLength: 0 }), next)));
+    if (f === "medium") { const w = 186; return page(model(W - w, 4, w, ["left"]),
       layer(VStack({ align: "leading", spacing: 4, width: 134, maxHeight: "infinity", frameAlign: "topLeading" }, title(17), clock(ctx, c.zone, { font: 34, weight: "bold", color: INK, width: 134, frameAlign: "leading", accentable: true }), soft(dateOf(ctx.now, c.zone), 15), Spacer({ minLength: 0 }), code === null ? soft(wait, 15) : HStack({ spacing: 6 }, Icon(icon(code, night), { font: 17, style: "fill", color: INK }), t(me.temp + " " + me.text, 15, "semibold", { minScale: 0.8 })))),
       VStack({ spacing: 0, padding: 16, align: "trailing", ...FULL, frameAlign: "trailing" }, again, Spacer({ minLength: 0 }), next)); }
     const head = HStack({ align: "top", spacing: 8, maxWidth: "infinity" }, VStack({ align: "leading", spacing: 4, ...LEFT }, title(20), clock(ctx, c.zone, { font: 34, weight: "bold", color: INK, width: 140, frameAlign: "leading", accentable: true }), soft(dateOf(ctx.now, c.zone), 15)),
-      code === null ? soft(wait, 15) : VStack({ align: "trailing", spacing: 8 }, HStack({ spacing: 6 }, t(me.temp, 20, "bold", { fixedSize: true }), Icon(icon(code, night), { font: 17, style: "fill", color: INK })), soft(me.text, 15, { fixedSize: true }), soft(me.range, 15, { fixedSize: true })));
+      code === null ? soft(wait, 15) : VStack({ align: "trailing", spacing: 6 }, HStack({ spacing: 6 }, t(me.temp, 20, "bold", { fixedSize: true }), Icon(icon(code, night), { font: 17, style: "fill", color: INK })), soft(me.text, 15, { fixedSize: true }), soft(me.range, 15, { fixedSize: true })));
     const buttons = corner(again, Spacer({ minLength: 0 }), next);
     const row = i => { const v = nowIn(ctx, i), on = v.c === c; return Button({ action: "pick", args: { id: v.c.id }, maxWidth: "infinity" }, HStack({ spacing: 8, height: 40, maxWidth: "infinity" }, t(v.c.flag + " " + v.c.name, 15, on ? "bold" : "regular", LEFT), on ? Icon("check", { font: 17, weight: "bold", color: INK, label: "Đang xem" }) : null, clock(ctx, v.c.zone, { font: 15, weight: "semibold", color: INK, width: 76, minScale: undefined, frameAlign: "trailing" }), soft(v.temp, 15, { width: 48, frameAlign: "trailing", monospacedDigit: true }))); };
     const cities = List({ id: "cities", spacing: 0 }, CITIES.map((_, i) => row(i)));
-    if (f === "large") { const w = W; return page(model(0, 0, w), layer(head, Spacer({ minLength: 0 }), buttons)); }
-    if (f === "extraLarge") { const w = W, foot = 176; return page(model(0, foot, w), VStack({ align: "leading", spacing: 0, padding: { horizontal: 20, top: 20, bottom: 12 }, ...FULL }, VStack({ align: "leading", spacing: 0, height: H - foot - 28 - 4, maxWidth: "infinity" }, head, Spacer({ minLength: 0 }), buttons), VStack({ spacing: 0, height: foot - 4, ...LEFT }, cities))); }
+    if (f === "large") { const w = 331;   // the picture starts between the time and the date
+       return page(model(Math.min(9, (W - w) / 2), 0, w), layer(head, Spacer({ minLength: 0 }), buttons)); }
+    if (f === "extraLarge") { const w = 328, foot = 176; return page(model(Math.min(9, (W - w) / 2), foot, w), VStack({ align: "leading", spacing: 0, padding: { horizontal: 20, top: 20, bottom: 12 }, ...FULL }, VStack({ align: "leading", spacing: 0, height: H - foot - 28 - 4, maxWidth: "infinity" }, head, Spacer({ minLength: 0 }), buttons), VStack({ spacing: 0, height: foot - 4, ...LEFT }, cities))); }
     // iPad: the model at the left, the forecast and all cities at the right
-    const half = (W - 72) / 2, w = half + 20, hours = ctx.state.w?.[indexOf(ctx)], first = hours ? Math.floor((ctx.now - hours.from) / HOUR) + 1 : 0;
+    const half = (W - 72) / 2, w = 331, hours = ctx.state.w?.[indexOf(ctx)], first = hours ? Math.floor((ctx.now - hours.from) / HOUR) + 1 : 0;
     const strip = hours && code !== null ? HStack({ spacing: 0, maxWidth: "infinity" }, [0, 1, 2, 3, 4, 5].map(k => { const at = hours.from + (first + k * 2) * HOUR, h = hours.hours[first + k * 2]; return h ? VStack({ spacing: 8, maxWidth: "infinity" }, soft(clockParts(at, c.zone).hour + "h", 15), Icon(icon(h[1], !hours.sun.some(([a, b]) => at >= a && at < b)), { font: 17, style: "fill", color: INK, label: word(h[1]) }), t(Math.round(ctx.units.temperature === "fahrenheit" ? h[0] * 1.8 + 32 : h[0]) + "°", 15)) : null; })) : soft(wait, 15);
-    return page(model(10, 0, w), HStack({ spacing: 32, align: "top", padding: 20, ...FULL }, VStack({ align: "leading", spacing: 0, width: half, maxHeight: "infinity" }, head, Spacer({ minLength: 0 }), buttons),
+    return page(model(9, 0, w), HStack({ spacing: 32, align: "top", padding: 20, ...FULL }, VStack({ align: "leading", spacing: 0, width: half, maxHeight: "infinity" }, head, Spacer({ minLength: 0 }), buttons),
       VStack({ align: "leading", spacing: 8, ...FULL }, t("12 giờ tới", 17), strip, Spacer({ minLength: 0 }), t("Các thành phố", 17), VStack({ spacing: 0, height: 160, ...LEFT }, cities))));
   },
   extraWide: ctx => widget.render(ctx),
