@@ -9,11 +9,12 @@
   "idea": "Which city, its time and weather now",
   "hero": "The local time over the city model",
   "archetype": "picture",
-  "palette": "gray sky by weather, white ink, green, concrete and red roofs",
+  "palette": "gray or blue sky by weather, white ink, a rendered model in natural bright colors",
   "type": "rounded"
  },
  "hosts": [
-  "api.open-meteo.com"
+  "api.open-meteo.com",
+  "raw.githubusercontent.com"
  ],
  "location": false,
  "settings": [],

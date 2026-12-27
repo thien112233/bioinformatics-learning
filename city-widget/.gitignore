@@ -7,3 +7,4 @@ index.html
 review.json
 .rounds.json
 kept/
+__pycache__/
