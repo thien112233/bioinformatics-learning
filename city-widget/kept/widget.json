@@ -1,4 +1,0 @@
-{"harness": "1.3", "name": "Thành phố thu nhỏ", "prompt": "Tôi muốn có app hiển thị widget như ảnh: mô hình 3D thu nhỏ của thành phố (Taichung), cờ và tên thành phố, giờ, ngày, nhiệt độ và thời tiết. Chạy trên iPhone/iPad, vài thành phố chọn sẵn, mỗi nơi một cảnh riêng và đổi qua lại được.",
-"look": {"level": 3, "style": "City diorama", "idea": "Which city, its time and weather now", "hero": "The local time over the city model", "verdict": "U ám / Mưa / Trời quang", "archetype": "picture", "palette": "gray sky by weather, white ink, green, concrete and red roofs", "type": "rounded"},
-"hosts": ["api.open-meteo.com"], "location": false, "settings": [], "connector": null,
-"updates": [{"kind": "clock", "origin": "inferred", "every": "second"}, {"kind": "clock", "origin": "inferred", "every": 180}, {"kind": "poll", "origin": "inferred", "minutes": 30}]}
